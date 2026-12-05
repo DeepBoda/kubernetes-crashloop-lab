@@ -1,0 +1,24 @@
+# The app is fine. The liveness probe checks the wrong port, so the kubelet keeps killing it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: breakfix
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27
+        ports:
+        - containerPort: 80
+        livenessProbe:
+          httpGet: {path: /, port: 8080}
+          initialDelaySeconds: 3
+          periodSeconds: 5
+          failureThreshold: 2

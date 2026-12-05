@@ -1,0 +1,72 @@
+$ kubectl get pods -n breakfix -l app=report-worker
+NAME                             READY   STATUS              RESTARTS      AGE
+report-worker-66cc4877f7-ks6mw   0/1     RunContainerError   4 (28s ago)   2m13s
+
+$ kubectl describe pod/report-worker-66cc4877f7-ks6mw -n breakfix
+Name:             report-worker-66cc4877f7-ks6mw
+Namespace:        breakfix
+Priority:         0
+Service Account:  default
+Node:             breakfix-worker/172.18.0.2
+Start Time:       Tue, 29 Sep 2026 14:41:47 +0530
+Labels:           app=report-worker
+                  pod-template-hash=66cc4877f7
+Annotations:      <none>
+Status:           Running
+IP:               10.244.1.2
+IPs:
+  IP:           10.244.1.2
+Controlled By:  ReplicaSet/report-worker-66cc4877f7
+Containers:
+  worker:
+    Container ID:  containerd://5acc5169f2052e83832f07dadea8e20fa4145ef5d618f0979c2382fee3fb002f
+    Image:         busybox:1.37
+    Image ID:      docker.io/library/busybox@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      node
+      dist/worker.js
+    State:          Waiting
+      Reason:       RunContainerError
+    Last State:     Terminated
+      Reason:       StartError
+      Message:      failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "node": executable file not found in $PATH
+      Exit Code:    128
+      Started:      Thu, 01 Jan 1970 05:30:00 +0530
+      Finished:     Tue, 29 Sep 2026 14:43:32 +0530
+    Ready:          False
+    Restart Count:  4
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-b67mb (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-b67mb:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                 From               Message
+  ----     ------     ----                ----               -------
+  Normal   Scheduled  2m13s               default-scheduler  Successfully assigned breakfix/report-worker-66cc4877f7-ks6mw to breakfix-worker
+  Normal   Pulling    2m12s               kubelet            spec.containers{worker}: Pulling image "busybox:1.37"
+  Normal   Pulled     2m6s                kubelet            spec.containers{worker}: Successfully pulled image "busybox:1.37" in 5.813s (5.813s including waiting). Image size: 1911395 bytes.
+  Normal   Created    28s (x5 over 2m6s)  kubelet            spec.containers{worker}: Container created
+  Warning  Failed     28s (x5 over 2m6s)  kubelet            spec.containers{worker}: Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "node": executable file not found in $PATH
+  Normal   Pulled     28s (x4 over 2m5s)  kubelet            spec.containers{worker}: Container image "busybox:1.37" already present on machine and can be accessed by the pod
+  Warning  BackOff    27s (x5 over 2m4s)  kubelet            spec.containers{worker}: Back-off restarting failed container worker in pod report-worker-66cc4877f7-ks6mw_breakfix(781ed0ec-8a17-4ce2-b74c-0c3c526c1122)
+
+$ kubectl logs pod/report-worker-66cc4877f7-ks6mw -n breakfix --previous

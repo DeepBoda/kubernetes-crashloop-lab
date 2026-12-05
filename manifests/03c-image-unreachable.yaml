@@ -1,0 +1,17 @@
+# The registry host cannot be reached from the node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger
+  namespace: breakfix
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ledger}
+  template:
+    metadata:
+      labels: {app: ledger}
+    spec:
+      containers:
+      - name: ledger
+        image: registry.internal.example:5000/ledger:1.0.0

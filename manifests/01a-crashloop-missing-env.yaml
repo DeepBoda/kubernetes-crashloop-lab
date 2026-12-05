@@ -1,0 +1,26 @@
+# The app exits because a required env var is missing. Exit code 1.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: breakfix
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: orders-api}
+  template:
+    metadata:
+      labels: {app: orders-api}
+    spec:
+      containers:
+      - name: api
+        image: busybox:1.37
+        command: ["sh", "-c"]
+        args:
+        - |
+          echo "orders-api starting on :3000"
+          if [ -z "$DATABASE_URL" ]; then
+            echo "FATAL: DATABASE_URL is not set" >&2
+            exit 1
+          fi
+          sleep 3600

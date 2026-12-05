@@ -1,0 +1,8 @@
+$ kubectl get pods -n breakfix -o 'custom-columns=NAME:.metadata.name,PHASE:.status.phase,LAST:.status.containerStatuses[0].lastState.terminated.reason,EXIT:.status.containerStatuses[0].lastState.terminated.exitCode,RESTARTS:.status.containerStatuses[0].restartCount'
+NAME                             PHASE     LAST         EXIT     RESTARTS
+cache-warmer-676bdc54f6-b2w97    Running   OOMKilled    137      5
+db-migrate-657dcb95cd-s45rc      Running   Completed    0        5
+orders-api-5c9f9944f9-tbghc      Running   Error        1        5
+report-worker-66cc4877f7-jpbrt   Running   StartError   128      5
+search-indexer-6c6d6ddfc-mwrh6   Pending   <none>       <none>   <none>
+web-dc8fdcb94-26gqv              Running   Completed    0        6

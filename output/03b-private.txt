@@ -1,0 +1,63 @@
+$ kubectl get pods -n breakfix -l app=payments-api
+NAME                            READY   STATUS             RESTARTS   AGE
+payments-api-5474fb9565-mdcrm   0/1     ImagePullBackOff   0          2m13s
+
+$ kubectl describe pod/payments-api-5474fb9565-mdcrm -n breakfix
+Name:             payments-api-5474fb9565-mdcrm
+Namespace:        breakfix
+Priority:         0
+Service Account:  default
+Node:             breakfix-worker/172.18.0.2
+Start Time:       Tue, 29 Sep 2026 14:41:48 +0530
+Labels:           app=payments-api
+                  pod-template-hash=5474fb9565
+Annotations:      <none>
+Status:           Pending
+IP:               10.244.1.8
+IPs:
+  IP:           10.244.1.8
+Controlled By:  ReplicaSet/payments-api-5474fb9565
+Containers:
+  api:
+    Container ID:   
+    Image:          ghcr.io/acme-internal/payments-api:2.4.1
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-b6blt (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-b6blt:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                 From               Message
+  ----     ------     ----                ----               -------
+  Normal   Scheduled  2m13s               default-scheduler  Successfully assigned breakfix/payments-api-5474fb9565-mdcrm to breakfix-worker
+  Normal   BackOff    14s (x5 over 95s)   kubelet            spec.containers{api}: Back-off pulling image "ghcr.io/acme-internal/payments-api:2.4.1"
+  Warning  Failed     14s (x5 over 95s)   kubelet            spec.containers{api}: Error: ImagePullBackOff
+  Normal   Pulling    3s (x4 over 2m13s)  kubelet            spec.containers{api}: Pulling image "ghcr.io/acme-internal/payments-api:2.4.1"
+  Warning  Failed     2s (x4 over 96s)    kubelet            spec.containers{api}: Failed to pull image "ghcr.io/acme-internal/payments-api:2.4.1": failed to pull and unpack image "ghcr.io/acme-internal/payments-api:2.4.1": failed to resolve reference "ghcr.io/acme-internal/payments-api:2.4.1": failed to authorize: failed to fetch anonymous token: unexpected status from GET request to https://ghcr.io/token?scope=repository%3Aacme-internal%2Fpayments-api%3Apull&service=ghcr.io: 403 Forbidden
+  Warning  Failed     2s (x4 over 96s)    kubelet            spec.containers{api}: Error: ErrImagePull
+
+$ kubectl logs pod/payments-api-5474fb9565-mdcrm -n breakfix --previous
+Error from server (BadRequest): previous terminated container "api" in pod "payments-api-5474fb9565-mdcrm" not found

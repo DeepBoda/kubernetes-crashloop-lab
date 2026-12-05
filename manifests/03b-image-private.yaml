@@ -1,0 +1,17 @@
+# A private image with no imagePullSecret.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-api
+  namespace: breakfix
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: payments-api}
+  template:
+    metadata:
+      labels: {app: payments-api}
+    spec:
+      containers:
+      - name: api
+        image: ghcr.io/acme-internal/payments-api:2.4.1
